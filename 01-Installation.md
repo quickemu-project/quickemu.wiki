@@ -18,6 +18,8 @@ yay -Sy quickemu.git
 
 ## Debian (and derivatives)
 
+Quickemu is available in Debian 13 (Trixie) and later
+
 [![Debian Trixie package](https://repology.org/badge/version-for-repo/debian_13/quickemu.svg)](https://repology.org/project/quickemu/versions) [![Debian Unstable package](https://repology.org/badge/version-for-repo/debian_unstable/quickemu.svg)](https://repology.org/project/quickemu/versions)
 
 A [.deb package is available for Debian and derivatives on this project's GitHub releases page](https://github.com/quickemu-project/quickemu/releases).
@@ -42,7 +44,7 @@ sudo apt update
 sudo apt install quickemu
 ```
 
-Users of `noble` (24.04) or later should install `qemu-system-modules-spice` 
+Users of `noble` (24.04) or later should install `qemu-system-modules-spice` if this is not already installed.
 
 ```
 sudo apt install  qemu-system-modules-spice
