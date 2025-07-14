@@ -10,6 +10,12 @@ the following command:
 yay -Sy quickemu
 ```
 
+or for all the latest unreleased fixes (and bugs) a rolling package is available as
+
+``` shell
+yay -Sy quickemu.git
+```
+
 ## Debian (and derivatives)
 
 [![Debian Trixie package](https://repology.org/badge/version-for-repo/debian_13/quickemu.svg)](https://repology.org/project/quickemu/versions) [![Debian Unstable package](https://repology.org/badge/version-for-repo/debian_unstable/quickemu.svg)](https://repology.org/project/quickemu/versions)
