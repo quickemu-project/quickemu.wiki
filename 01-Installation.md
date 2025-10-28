@@ -60,6 +60,17 @@ Quickemu is now packaged natively in Fedora 41 and 42.
 sudo dnf install quickemu
 ```
 
+## MacOS / Homebrew
+
+```
+brew tap quickemu-project/quickemu https://github.com/quickemu-project/quickemu
+
+brew install quickemu
+# For the latest release or
+brew install quickemu --HEAD
+# for dev build / fixes pending a release
+```
+
 ## Nix & NixOS
 
 ### Flake
