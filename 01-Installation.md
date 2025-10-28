@@ -112,7 +112,8 @@ nix-shell -p quickemu
 
 ``` shell
 git clone --filter=blob:none https://github.com/quickemu-project/quickemu
-cd quickemu
+cd quickemu/docs
+sudo make install
 ```
 
 When installing from source, you will need to install the following
