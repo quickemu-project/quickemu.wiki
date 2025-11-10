@@ -4,6 +4,8 @@
 
 `quickget` automatically downloads a macOS recovery image and creates a virtual machine configuration. 
 
+VPN users may need to turn off their VPN in order to download a recovery image.
+
 ``` shell
 quickget macos big-sur
 quickemu --vm macos-big-sur.conf
