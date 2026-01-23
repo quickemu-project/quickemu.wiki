@@ -64,6 +64,78 @@ cpu_cores="4"
 
 See [PR #1797](https://github.com/quickemu-project/quickemu/pull/1797) for implementation details.
 
+# Customising Windows VM startup
+
+When `quickget` downloads Windows 10 or 11, it creates an unattended installation that automatically configures the VM. You can customise this process by modifying the `autounattend.xml` file.
+
+## Adding custom startup scripts
+
+The unattended installation includes a `FirstLogonCommands` section that runs commands after the first user login. To add your own scripts:
+
+1. Locate the unattended files in your VM directory:
+
+```shell
+ls windows-11/unattended/
+```
+
+2. Edit `autounattend.xml` and find the `FirstLogonCommands` section (near the end of the file)
+
+3. Add your custom commands. Each command needs an `Order` number (higher numbers run later):
+
+```xml
+<FirstLogonCommands>
+  <!-- Existing commands are here with Order 1-7 -->
+  
+  <SynchronousCommand wcm:action="add">
+    <CommandLine>powershell -ExecutionPolicy Bypass -File F:\setup.ps1</CommandLine>
+    <Description>Run custom setup script</Description>
+    <Order>8</Order>
+  </SynchronousCommand>
+</FirstLogonCommands>
+```
+
+4. Place your script in the `unattended/` directory so it's included in the ISO
+
+5. Regenerate the unattended ISO:
+
+```shell
+mkisofs -quiet -J -o windows-11/unattended.iso windows-11/unattended/
+```
+
+## Drive letter reference
+
+During Windows installation, drives are assigned as follows:
+
+- **C:** - Windows system drive
+- **E:** - VirtIO drivers ISO (`virtio-win.iso`)
+- **F:** - Unattended configuration ISO (`unattended.iso`)
+
+## Disabling unattended installation
+
+To perform a manual Windows installation instead:
+
+```shell
+quickget windows 11 --disable-unattended
+```
+
+This skips creating the `autounattend.xml` and related files, allowing you to configure Windows manually during installation.
+
+## Starting fresh
+
+To regenerate the default unattended configuration after making changes:
+
+1. Delete the existing unattended files:
+
+```shell
+rm -rf windows-11/unattended/ windows-11/unattended.iso
+```
+
+2. Re-run quickget (it will recreate the unattended files):
+
+```shell
+quickget windows 11
+```
+
 # Known Issues
 
 ## SPICE display causes freezes

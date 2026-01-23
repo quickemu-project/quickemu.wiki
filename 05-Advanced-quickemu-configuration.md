@@ -148,6 +148,39 @@ This can be overridden by setting `width` and `height` in the VM configuration f
 quickemu --vm ubuntu-22.04-desktop.conf --width 1920 --height 1080
 ```
 
+## Display backend and GPU acceleration
+
+Quickemu selects the display device based on the guest OS and the `--display` option. **Not all combinations support GPU acceleration (VirGL).**
+
+GPU acceleration via VirGL requires the `virtio-vga` or `virtio-vga-gl` device, which is only available with certain display backends:
+
+| Guest OS | Display Backend | GPU Device | VirGL Acceleration |
+|----------|-----------------|------------|-------------------|
+| Linux | `sdl` (default) | virtio-vga | Yes |
+| Linux | `gtk` | virtio-vga | Yes |
+| Linux | `spice-app` | virtio-vga | Yes |
+| Linux | `spice` | virtio-gpu | No |
+| Linux | `none` | virtio-gpu | No |
+| Windows | `sdl` (default) | virtio-vga | Yes |
+| Windows | `cocoa` | virtio-vga | Yes |
+| Windows | `spice-app` | virtio-vga | Yes |
+| Windows | `gtk` | qxl-vga | No |
+| Windows | `spice` | qxl-vga | No |
+| macOS | All | VGA | No |
+| BSD | All | VGA | No |
+
+**Recommendation**: For best graphics performance on Linux guests, use `--display sdl` (the default). If you need SPICE features like clipboard sharing and USB redirection, be aware that `--display spice` disables VirGL acceleration.
+
+## Multiscreen support
+
+To enable multiple virtual monitors, add the `max_outputs` option to your VM configuration file:
+
+```shell
+max_outputs="2"
+```
+
+This configures the virtual GPU to support up to the specified number of displays. The actual behaviour depends on your display backend and guest OS support.
+
 ## macOS display resolutions
 
 To set the display resolution on macOS, you will also need to install a 3rd party resolution manager in the macOS VM to get the best results. We recommended using one of the following: 
@@ -346,6 +379,67 @@ like this:
 
 Since Quickemu 2.2.0 a software emulated TPM device can be added to guest virtual machines.
 Just add `tpm="on"` to your VM configuration; **`quickget` will automatically add this line to Windows 11 virtual machines.**
+
+# Managing multiple VMs from the same OS
+
+You can create multiple independent VMs from a single downloaded ISO image. Each VM needs its own configuration file and disk image.
+
+## Creating additional VMs
+
+1. Copy the original configuration file with a new name:
+
+```shell
+cp ubuntu-24.04.conf ubuntu-24.04-testing.conf
+```
+
+2. Edit the new configuration to use a different disk image path:
+
+```shell
+guest_os="linux"
+disk_img="ubuntu-24.04-testing/disk.qcow2"
+iso="ubuntu-24.04/ubuntu-24.04.iso"
+```
+
+3. Create the directory for the new VM:
+
+```shell
+mkdir ubuntu-24.04-testing
+```
+
+4. Start the new VM - quickemu will create a fresh disk image:
+
+```shell
+quickemu --vm ubuntu-24.04-testing.conf
+```
+
+**Important**: Each VM must have a unique `disk_img` path. The ISO can be shared between configurations since it's read-only during installation.
+
+## Recommended directory structure
+
+For managing multiple VMs of the same OS, consider this structure:
+
+```text
+~/quickemu/
+├── ubuntu-24.04/
+│   ├── ubuntu-24.04.iso      # Shared ISO
+│   └── disk.qcow2            # Primary VM disk
+├── ubuntu-24.04-dev/
+│   └── disk.qcow2            # Development VM disk
+├── ubuntu-24.04-testing/
+│   └── disk.qcow2            # Testing VM disk
+├── ubuntu-24.04.conf         # Primary VM config
+├── ubuntu-24.04-dev.conf     # Development VM config
+└── ubuntu-24.04-testing.conf # Testing VM config
+```
+
+Each configuration file points to its respective disk image while sharing the same ISO:
+
+```shell
+# ubuntu-24.04-dev.conf
+guest_os="linux"
+disk_img="ubuntu-24.04-dev/disk.qcow2"
+iso="ubuntu-24.04/ubuntu-24.04.iso"
+```
 
 # Desktop shortcuts
 

@@ -141,3 +141,94 @@ sudo rm /Library/Preferences/SystemConfiguration/NetworkInterfaces.plist
 ```
 
 Now reboot, and the App Store should work.
+
+# iPhone USB passthrough (Experimental)
+
+Connecting an iPhone to a macOS VM for Xcode development is possible but requires additional configuration. This is an experimental feature with varying success rates depending on your hardware and host Linux distribution.
+
+**Important**: This process is complex and may not work reliably. Consider it experimental and unsupported. For production iOS development, a physical Mac is recommended.
+
+## Prerequisites
+
+- A Linux host (not macOS host)
+- iPhone (iPads have lower success rates)
+- USB cable (direct connection, not through a hub)
+- Desktop computer (laptops report more issues)
+
+## Host configuration
+
+### 1. Create udev rules for iPhone access
+
+Create a udev rule to allow access to iPhone USB devices:
+
+```shell
+sudo nano /etc/udev/rules.d/97-iphone.rules
+```
+
+Add this line (replace `your-group` with your user's primary group):
+
+```text
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="05ac", ATTRS{idProduct}=="*", GROUP="your-group", MODE="0660"
+```
+
+Reload the udev rules:
+
+```shell
+sudo udevadm control --reload-rules
+```
+
+### 2. Stop conflicting services
+
+The host's `usbmuxd` service will compete for the iPhone. Stop and disable it:
+
+```shell
+sudo systemctl stop usbmuxd
+sudo systemctl mask usbmuxd
+```
+
+On some distributions, also stop:
+
+```shell
+sudo killall gvfs-afc-volume-monitor 2>/dev/null
+```
+
+## VM configuration
+
+Add the iPhone to your macOS VM configuration:
+
+```shell
+guest_os="macos"
+disk_img="macos-sonoma/disk.qcow2"
+img="macos-sonoma/RecoveryImage.img"
+macos_release="sonoma"
+display="gtk"
+usb_devices=("05ac:12a8")
+```
+
+**Note**: The product ID `12a8` is common for iPhones, but yours may differ. Find your iPhone's ID with:
+
+```shell
+lsusb | grep -i apple
+```
+
+## Limitations
+
+- **Disconnect/reconnect loops**: The iPhone may repeatedly disconnect and reconnect. Enabling flight mode on the iPhone sometimes helps
+- **Trust dialog timing**: You may need to quickly tap "Trust" on the iPhone when the dialog appears
+- **Xcode detection**: Even when connected, Xcode may not detect the device reliably
+- **iPads**: Generally have lower success rates than iPhones
+
+## Alternative: Wireless debugging
+
+For a more reliable workflow, consider using Xcode's wireless debugging feature instead of USB passthrough. After pairing the device once on a physical Mac, you can use wireless debugging from the VM.
+
+## Troubleshooting
+
+If you see `LIBUSB_ERROR_NOT_FOUND` or "Device is in use by another application":
+
+1. Verify `usbmuxd` is stopped: `systemctl status usbmuxd`
+2. Check no other process has claimed the device: `lsof /dev/bus/usb/*/*`
+3. Try a different USB port (USB 2.0 ports sometimes work better)
+4. Reboot the host and try again
+
+For detailed troubleshooting and community solutions, see [issue #468](https://github.com/quickemu-project/quickemu/issues/468).
