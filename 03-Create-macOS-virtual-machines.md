@@ -155,6 +155,76 @@ There are some considerations when running macOS via Quickemu.
     webdavd](https://gitlab.gnome.org/GNOME/phodav/-/merge_requests/24).
 -   Copy/paste via SPICE agent is **not available on macOS**.
 
+## TSC instability on AMD Ryzen mobile CPUs
+
+macOS Ventura (13), Sonoma (14), and Sequoia (15) have stricter TSC (Time Stamp Counter) requirements than earlier versions. On certain AMD Ryzen mobile CPUs, the TSC is marked as unstable during boot calibration, causing these newer macOS versions to freeze or fail to boot with "Non-monotonic time" errors.
+
+**Affected CPUs:**
+- AMD Ryzen 4000U series (Renoir)
+- AMD Ryzen 5000U series (Cezanne/Lucienne)
+- Some AMD Ryzen Zen 4 mobile chips (7945HX, Z1 Extreme)
+
+**Not affected:**
+- AMD Ryzen 6000U series (Rembrandt)
+- Intel CPUs
+- AMD desktop CPUs (generally)
+
+Older macOS versions (Big Sur and earlier) are more tolerant and typically work without issues.
+
+### Check if you're affected
+
+Check your current clocksource:
+
+```shell
+cat /sys/devices/system/clocksource/clocksource0/current_clocksource
+```
+
+If it shows `hpet` or `acpi_pm` instead of `tsc`, your TSC has been marked unstable and you may experience issues with newer macOS versions.
+
+You can also check dmesg for TSC warnings:
+
+```shell
+dmesg | grep -i tsc
+```
+
+Look for messages like "Marking TSC unstable" or "clocksource: timekeeping watchdog on CPU: Marking clocksource 'tsc' as unstable".
+
+### Workaround: tsc=reliable kernel parameter
+
+If your TSC is marked unstable but actually stabilises after boot (common on affected CPUs), you can tell Linux to trust it by adding `tsc=reliable` to your kernel boot parameters.
+
+**For GRUB:**
+
+1. Edit `/etc/default/grub`
+2. Add `tsc=reliable` to the `GRUB_CMDLINE_LINUX_DEFAULT` line
+3. Run `sudo update-grub` (Debian/Ubuntu) or `sudo grub-mkconfig -o /boot/grub/grub.cfg` (Arch/Fedora)
+4. Reboot
+
+**For systemd-boot:**
+
+1. Edit your loader entry in `/boot/loader/entries/`
+2. Add `tsc=reliable` to the `options` line
+3. Reboot
+
+**Verify it worked:**
+
+```shell
+cat /proc/cmdline | grep tsc=reliable
+cat /sys/devices/system/clocksource/clocksource0/current_clocksource  # Should now show 'tsc'
+```
+
+### Alternative: use an older macOS version
+
+If you prefer not to modify kernel parameters, macOS Big Sur (11) and earlier versions are more tolerant of TSC instability and should work without issues on affected hardware.
+
+### Important notes
+
+- The `tsc=reliable` parameter is system-wide and affects all VMs, not just macOS
+- Only use this workaround if your TSC stabilises after boot. If you experience ongoing time-related issues, this workaround may not be appropriate for your system
+- BIOS updates sometimes improve TSC calibration - check if your manufacturer has updates available
+
+For more technical details and discussion, see [GitHub Issue #1273](https://github.com/quickemu-project/quickemu/issues/1273).
+
 # Apple ID Login
 
 macOS VMs will usually be blocked from logging in with Apple IDs by default, due to the Serial, MAC Address, and other information being shared between multiple VMs.
