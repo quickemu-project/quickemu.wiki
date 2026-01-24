@@ -129,9 +129,11 @@ requirements manually:
 -   [curl](https://curl.se/)
 -   [EDK II](https://github.com/tianocore/edk2)
 -   [gawk](https://www.gnu.org/software/gawk/)
+-   [gptfdisk](https://www.rodsbooks.com/gdisk/) (*for macOS VM creation*)
 -   [grep](https://www.gnu.org/software/grep/)
 -   [glxinfo](https://gitlab.freedesktop.org/mesa/demos)
 -   [jq](https://stedolan.github.io/jq/)
+-   [mtools](https://www.gnu.org/software/mtools/) (*for macOS VM creation*)
 -   [pciutils](https://github.com/pciutils/pciutils)
 -   [procps](https://gitlab.com/procps-ng/procps)
 -   [python3](https://www.python.org/)
@@ -155,7 +157,7 @@ These should be handled by dependencies in Trixie and later. For earlier version
 
 
 ``` shell
-sudo apt-get install bash coreutils curl genisoimage grep jq mesa-utils ovmf pciutils procps python3 qemu sed socat spice-client-gtk swtpm-tools unzip usbutils util-linux uuidgen-runtime xdg-user-dirs xrandr zsync 
+sudo apt-get install bash coreutils curl gdisk genisoimage grep jq mesa-utils mtools ovmf pciutils procps python3 qemu sed socat spice-client-gtk swtpm-tools unzip usbutils util-linux uuidgen-runtime xdg-user-dirs xrandr zsync 
 ```
 
 ### Install requirements on Fedora
@@ -166,7 +168,7 @@ These are handled natively for Fedora 41 on. For earlier versions:
 # it may be needed to add additional installation sources to obtain some packages
 # for example zsync is no longer in the fedora repo, but can be obtained from copr
 #sudo dnf copr enable elxreno/zsync -y 
-sudo dnf install bash coreutils curl edk2-tools genisoimage grep jq mesa-demos pciutils procps python3 qemu sed socat spice-gtk-tools swtpm unzip usbutils util-linux xdg-user-dirs xrandr zsync
+sudo dnf install bash coreutils curl edk2-tools gdisk genisoimage grep jq mesa-demos mtools pciutils procps python3 qemu sed socat spice-gtk-tools swtpm unzip usbutils util-linux xdg-user-dirs xrandr zsync
 ```
 
 ### Install requirements on Gentoo
@@ -181,8 +183,10 @@ sudo emerge --ask --noreplace app-emulation/qemu \
  sys-firmware/edk2-ovmf-bin \
  sys-apps/gawk \
  sys-apps/grep \
+ sys-block/gptfdisk \
  x11-apps/mesa-progs \
  app-misc/jq \
+ sys-fs/mtools \
  sys-apps/pciutils \
  sys-process/procps \
  app-cdr/cdrtools \
