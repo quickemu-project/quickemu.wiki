@@ -52,9 +52,9 @@ sudo apt install  qemu-system-modules-spice
 
 ## Fedora
 
-[![Fedora package](https://repology.org/badge/version-for-repo/fedora_41/quickemu.svg)](https://repology.org/project/quickemu/versions) [![Fedora package](https://repology.org/badge/version-for-repo/fedora_42/quickemu.svg)](https://repology.org/project/quickemu/versions) 
+[![Fedora package](https://repology.org/badge/version-for-repo/fedora_41/quickemu.svg)](https://repology.org/project/quickemu/versions) [![Fedora package](https://repology.org/badge/version-for-repo/fedora_42/quickemu.svg)](https://repology.org/project/quickemu/versions) [![Fedora package](https://repology.org/badge/version-for-repo/fedora_43/quickemu.svg)](https://repology.org/project/quickemu/versions) 
 
-Quickemu is now packaged natively in Fedora 41 and 42. 
+Quickemu is now packaged natively in the Fedora repositories as of Fedora 41. 
 
 ``` shell
 sudo dnf install quickemu
