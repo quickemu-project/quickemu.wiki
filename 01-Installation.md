@@ -181,10 +181,10 @@ sudo emerge --ask --noreplace app-emulation/qemu \
  app-shells/bash \
  sys-apps/coreutils \
  net-misc/curl \
- sys-firmware/edk2-ovmf-bin \
+ sys-firmware/edk2-ovmf \
  sys-apps/gawk \
  sys-apps/grep \
- sys-block/gptfdisk \
+ sys-apps/gptfdisk \
  x11-apps/mesa-progs \
  app-misc/jq \
  sys-fs/mtools \
